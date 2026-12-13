@@ -7,7 +7,13 @@ defmodule BackendWeb.Schema do
     field :id, non_null(:id)
     field :hero, non_null(:string)
     field :scenario, non_null(:string)
-    field :won, non_null(:boolean)
+    field :won, :boolean
+    field :hero2, :string
+    field :aspect, :string
+    field :aspect2, :string
+    field :modular_sets, :string
+    field :difficulty, :string
+    field :notes, :string
     field :inserted_at, non_null(:string)
   end
 
@@ -21,7 +27,13 @@ defmodule BackendWeb.Schema do
     field :create_game, :game do
       arg(:hero, non_null(:string))
       arg(:scenario, non_null(:string))
-      arg(:won, :boolean, default_value: false)
+      arg(:won, :boolean)
+      arg(:hero2, :string)
+      arg(:aspect, :string)
+      arg(:aspect2, :string)
+      arg(:modular_sets, :string)
+      arg(:difficulty, :string)
+      arg(:notes, :string)
 
       resolve(fn _, args, _ ->
         case Games.create_game(args) do
