@@ -30,6 +30,56 @@ defmodule BackendWeb.GraphQLTest do
     %{"data" => %{"games" => []}} = gql(conn, "{ games { id } }")
   end
 
+  test "createGame stores every new field", %{conn: conn} do
+    create = """
+    mutation($hero: String!, $scenario: String!, $won: Boolean, $hero2: String, $aspect: String,
+             $aspect2: String, $modularSets: String, $difficulty: String, $notes: String) {
+      createGame(hero: $hero, scenario: $scenario, won: $won, hero2: $hero2, aspect: $aspect,
+                 aspect2: $aspect2, modularSets: $modularSets, difficulty: $difficulty, notes: $notes) {
+        hero hero2 aspect aspect2 modularSets difficulty notes won
+      }
+    }
+    """
+
+    %{"data" => %{"createGame" => game}} =
+      gql(conn, create, %{
+        hero: "Spider-Man",
+        scenario: "Rhino",
+        won: true,
+        hero2: "Ms. Marvel",
+        aspect: "Leader",
+        aspect2: "Aggression",
+        modularSets: "Standard, Expert",
+        difficulty: "Expert",
+        notes: "Close one"
+      })
+
+    assert game == %{
+             "hero" => "Spider-Man",
+             "hero2" => "Ms. Marvel",
+             "aspect" => "Leader",
+             "aspect2" => "Aggression",
+             "modularSets" => "Standard, Expert",
+             "difficulty" => "Expert",
+             "notes" => "Close one",
+             "won" => true
+           }
+  end
+
+  test "createGame without won returns null", %{conn: conn} do
+    create = ~s|mutation { createGame(hero: "Spider-Man", scenario: "Rhino") { won } }|
+
+    assert %{"data" => %{"createGame" => %{"won" => nil}}} = gql(conn, create)
+  end
+
+  test "createGame rejects aspect2 without hero2", %{conn: conn} do
+    create =
+      ~s|mutation { createGame(hero: "Spider-Man", scenario: "Rhino", aspect2: "Leader") { id } }|
+
+    assert %{"errors" => [error]} = gql(conn, create)
+    assert error["message"] == "aspect2 requires a second hero"
+  end
+
   test "createGame rejects a missing hero", %{conn: conn} do
     %{"errors" => [error]} =
       gql(conn, ~s|mutation { createGame(hero: "", scenario: "Rhino") { id } }|)
