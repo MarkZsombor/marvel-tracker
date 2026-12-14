@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import ImportView from './ImportView'
 
 type Game = {
   id: string
@@ -44,6 +45,7 @@ export default function App() {
   const [notes, setNotes] = useState('')
   const [won, setWon] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [view, setView] = useState<'games' | 'import'>('games')
 
   const load = () =>
     graphql<{ games: Game[] }>(GAMES_QUERY)
@@ -98,6 +100,19 @@ export default function App() {
     <main>
       <h1>Marvel Champions Game Tracker</h1>
 
+      <nav>
+        <button onClick={() => setView('games')} disabled={view === 'games'}>
+          Games
+        </button>
+        <button onClick={() => setView('import')} disabled={view === 'import'}>
+          Import
+        </button>
+      </nav>
+
+      {view === 'import' && <ImportView onImported={load} />}
+
+      {view === 'games' && (
+        <>
       <form onSubmit={addGame}>
         <input placeholder="Hero" value={hero} onChange={(e) => setHero(e.target.value)} />
         <input placeholder="Aspect" value={aspect} onChange={(e) => setAspect(e.target.value)} />
@@ -152,6 +167,8 @@ export default function App() {
           ))}
         </tbody>
       </table>
+        </>
+      )}
     </main>
   )
 }

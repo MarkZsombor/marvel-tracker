@@ -2,6 +2,10 @@ defmodule BackendWeb.Schema do
   use Absinthe.Schema
 
   alias Backend.Games
+  alias Backend.Games.CsvParser
+  alias Backend.Games.Importer
+
+  @max_csv_bytes 100_000
 
   object :game do
     field :id, non_null(:id)
@@ -15,6 +19,18 @@ defmodule BackendWeb.Schema do
     field :difficulty, :string
     field :notes, :string
     field :inserted_at, non_null(:string)
+  end
+
+  object :import_error do
+    field :row, non_null(:integer)
+    field :reason, non_null(:string)
+  end
+
+  object :import_result do
+    field :imported, non_null(:integer)
+    field :skipped_duplicates, non_null(:integer)
+    field :errors, non_null(list_of(non_null(:import_error)))
+    field :file_error, :string
   end
 
   query do
@@ -53,6 +69,34 @@ defmodule BackendWeb.Schema do
         end
       end)
     end
+
+    field :import_games, non_null(:import_result) do
+      arg(:csv, non_null(:string))
+
+      resolve(fn _, %{csv: csv}, _ ->
+        cond do
+          byte_size(csv) > @max_csv_bytes ->
+            {:ok, file_error("CSV is larger than 100,000 bytes.")}
+
+          true ->
+            case CsvParser.parse(csv) do
+              {:error, message} -> {:ok, file_error(message)}
+              {:ok, rows} -> import_rows(rows)
+            end
+        end
+      end)
+    end
+  end
+
+  defp import_rows(rows) do
+    case Importer.import_rows(rows) do
+      {:ok, result} -> {:ok, Map.put(result, :file_error, nil)}
+      {:error, message} -> {:error, message}
+    end
+  end
+
+  defp file_error(message) do
+    %{imported: 0, skipped_duplicates: 0, errors: [], file_error: message}
   end
 
   defp format_errors(changeset) do

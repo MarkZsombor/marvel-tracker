@@ -36,7 +36,7 @@ defmodule Backend.Games.GameTest do
     assert Ecto.Changeset.get_field(cs, :notes) == nil
   end
 
-  for field <- @free_text do
+  for field <- [:hero, :scenario | @free_text] do
     test "#{field} accepts 255 characters and rejects 256" do
       field = unquote(field)
       base = Map.put(@valid, :hero2, "Ms. Marvel")

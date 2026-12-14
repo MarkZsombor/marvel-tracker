@@ -49,7 +49,8 @@ defmodule Backend.MixProject do
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
       {:absinthe, "~> 1.8"},
-      {:absinthe_plug, "~> 1.5"}
+      {:absinthe_plug, "~> 1.5"},
+      {:nimble_csv, "~> 1.3"}
     ]
   end
 

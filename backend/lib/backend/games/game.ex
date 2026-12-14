@@ -51,7 +51,7 @@ defmodule Backend.Games.Game do
   end
 
   defp validate_free_text_length(changeset) do
-    Enum.reduce(@free_text, changeset, fn field, cs ->
+    Enum.reduce([:hero, :scenario | @free_text], changeset, fn field, cs ->
       validate_length(cs, field, max: 255, count: :codepoints)
     end)
   end
